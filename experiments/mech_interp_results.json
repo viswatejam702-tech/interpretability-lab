@@ -1,0 +1,216 @@
+{
+  "architecture": {
+    "model_name_or_path": "sshleifer/tiny-gpt2",
+    "architecture_family": "gpt2",
+    "num_layers": 2,
+    "hidden_size": 2,
+    "num_heads": 2,
+    "vocab_size": 50257,
+    "total_parameters": 102714
+  },
+  "hook_invariance": {
+    "max_abs_logit_diff": 0.0,
+    "logits_identical": true,
+    "captured_layers": 2,
+    "dangling_block_hooks_after_exit": 0
+  },
+  "layer_stats": [
+    {
+      "layer": 0,
+      "residual_mean_norm": 0.0307,
+      "residual_std": 0.0244,
+      "attn_mean_norm": 0.0001,
+      "mlp_mean_norm": 0.001
+    },
+    {
+      "layer": 1,
+      "residual_mean_norm": 0.0307,
+      "residual_std": 0.0245,
+      "attn_mean_norm": 0.0001,
+      "mlp_mean_norm": 0.0015
+    }
+  ],
+  "linear_probes": [
+    {
+      "layer": 0,
+      "train_accuracy": 0.5,
+      "test_accuracy": 0.5,
+      "test_acc_ci_low": 0.125,
+      "test_acc_ci_high": 0.875,
+      "shuffled_control_test_accuracy": 0.5,
+      "mean_pair_cosine_similarity": 1.0
+    },
+    {
+      "layer": 1,
+      "train_accuracy": 0.5,
+      "test_accuracy": 0.5,
+      "test_acc_ci_low": 0.125,
+      "test_acc_ci_high": 0.875,
+      "shuffled_control_test_accuracy": 0.5,
+      "mean_pair_cosine_similarity": 1.0
+    }
+  ],
+  "activation_patching": [
+    {
+      "layer": 0,
+      "clean_logit_diff": -0.0217,
+      "corrupted_logit_diff": -0.0217,
+      "patched_logit_diff": -0.0217,
+      "normalized_recovery": 0.3056
+    },
+    {
+      "layer": 1,
+      "clean_logit_diff": -0.0217,
+      "corrupted_logit_diff": -0.0217,
+      "patched_logit_diff": -0.0217,
+      "normalized_recovery": 1.0
+    }
+  ],
+  "component_ablations": [
+    {
+      "layer": 0,
+      "component": "residual",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": 0.0,
+      "logit_diff_delta": 0.0219
+    },
+    {
+      "layer": 0,
+      "component": "attn",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": -0.0219,
+      "logit_diff_delta": 0.0
+    },
+    {
+      "layer": 0,
+      "component": "mlp",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": -0.022,
+      "logit_diff_delta": -0.0
+    },
+    {
+      "layer": 1,
+      "component": "residual",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": 0.0,
+      "logit_diff_delta": 0.0219
+    },
+    {
+      "layer": 1,
+      "component": "attn",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": -0.0219,
+      "logit_diff_delta": 0.0
+    },
+    {
+      "layer": 1,
+      "component": "mlp",
+      "mode": "zero",
+      "baseline_logit_diff": -0.0219,
+      "ablated_logit_diff": -0.0219,
+      "logit_diff_delta": 0.0
+    }
+  ],
+  "steering_with_controls": {
+    "target_layer": 1,
+    "control_layer": 0,
+    "steering_scale": 2.0,
+    "direction_l2_norm": 0.0,
+    "train_pairs_used": 8,
+    "heldout_test_pairs_evaluated": 4,
+    "baseline_mean_logit_diff": -0.011,
+    "steered_mean_logit_diff": -0.0226,
+    "random_control_mean_logit_diff": 0.0226,
+    "wrong_layer_mean_logit_diff": -0.0226,
+    "causal_shift_over_baseline": -0.0117,
+    "causal_shift_over_random_control": -0.0453
+  },
+  "sparse_autoencoder": {
+    "layer": 0,
+    "d_in": 2,
+    "d_latent": 8,
+    "l1_coeff": 0.05,
+    "num_tokens": 120,
+    "epochs": 40,
+    "initial_loss": 0.04258,
+    "final_loss": 0.042186,
+    "reconstruction_mse": 0.035156,
+    "r2_variance_explained": -58.9662,
+    "mean_l0_active_features": 2.79,
+    "dead_feature_fraction": 0.625,
+    "seed_stability_mean_max_cosine": 0.9934,
+    "top_feature_indices_and_tokens": [
+      {
+        "feature_idx": 0,
+        "mean_activation": 0.37888,
+        "top_tokens": [
+          {
+            "token": "\u0120report",
+            "activation": 0.4201
+          },
+          {
+            "token": "spection",
+            "activation": 0.4171
+          },
+          {
+            "token": "\u0120report",
+            "activation": 0.4166
+          },
+          {
+            "token": "Ward",
+            "activation": 0.4164
+          }
+        ]
+      },
+      {
+        "feature_idx": 7,
+        "mean_activation": 0.29254,
+        "top_tokens": [
+          {
+            "token": "\u0120screen",
+            "activation": 0.3034
+          },
+          {
+            "token": "\u0120screening",
+            "activation": 0.3031
+          },
+          {
+            "token": "Ward",
+            "activation": 0.3026
+          },
+          {
+            "token": "it",
+            "activation": 0.3016
+          }
+        ]
+      },
+      {
+        "feature_idx": 3,
+        "mean_activation": 0.01666,
+        "top_tokens": [
+          {
+            "token": "\u0120tested",
+            "activation": 0.0491
+          },
+          {
+            "token": "\u0120The",
+            "activation": 0.0477
+          },
+          {
+            "token": "\u0120note",
+            "activation": 0.0475
+          },
+          {
+            "token": "\u0120update",
+            "activation": 0.0472
+          }
+        ]
+      }
+    ]
+  }
+}
