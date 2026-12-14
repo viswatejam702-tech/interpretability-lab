@@ -79,3 +79,17 @@ def test_interp_lab_fastapi_endpoints() -> None:
     r_pat = client.post("/analyze/patching")
     assert r_pat.status_code == 200
     assert len(r_pat.json()["patching"]) >= 1
+
+    # Request bounds validation
+    assert client.post("/analyze/invariance", json={"text": ""}).status_code == 422
+    assert client.post("/analyze/invariance", json={"text": "x" * 513}).status_code == 422
+
+    # Concurrent lock busy guard (429)
+    from interp_lab import api as interp_api
+
+    assert interp_api._MODEL_LOCK.acquire(blocking=False)
+    try:
+        assert client.post("/analyze/invariance", json={"text": "ok"}).status_code == 429
+        assert client.post("/analyze/patching").status_code == 429
+    finally:
+        interp_api._MODEL_LOCK.release()

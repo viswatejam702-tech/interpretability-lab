@@ -5,7 +5,7 @@ Guarantees deterministic hook cleanup and verifies unhooked vs hooked logit inva
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, cast
@@ -111,7 +111,9 @@ class HookedTransformerWrapper:
             for layer_idx in target_layers:
                 block, attn_mod, mlp_mod = self._submodules_for_layer(layer_idx)
 
-                def _make_hook(store: dict[int, torch.Tensor], idx: int):
+                def _make_hook(
+                    store: dict[int, torch.Tensor], idx: int
+                ) -> Callable[[torch.nn.Module, Any, Any], None]:
                     def _hook(_mod: torch.nn.Module, _inp: Any, out: Any) -> None:
                         store[idx] = _extract_tensor(out).detach().clone()
 

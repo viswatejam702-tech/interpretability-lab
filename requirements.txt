@@ -6,4 +6,4 @@ numpy>=1.26.0
 scikit-learn>=1.4.0
 torch>=2.2.0
 transformers>=4.44.0
-research-core @ git+https://github.com/viswatejam702-tech/research-core.git
+research-core @ git+https://github.com/viswatejam702-tech/research-core.git@49fe09c

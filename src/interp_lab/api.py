@@ -6,13 +6,14 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .instrumentation import HookedTransformerWrapper
 from .interventions import run_activation_patching, run_steering_with_controls
@@ -20,11 +21,16 @@ from .interventions import run_activation_patching, run_steering_with_controls
 os.environ.setdefault("HF_HOME", "/tmp/hf_cache")
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+_MODEL_LOCK = threading.Semaphore(1)
 app = FastAPI(title="Mechanistic Interpretability Lab API", version="0.1.0")
 
 
 class TextRequest(BaseModel):
-    text: str = "Clinical verdict: The patient safety check passed."
+    text: str = Field(
+        default="Clinical verdict: The patient safety check passed.",
+        min_length=1,
+        max_length=512,
+    )
 
 
 @lru_cache(maxsize=1)
@@ -51,20 +57,30 @@ def latest_study() -> dict[str, Any]:
 
 @app.post("/analyze/invariance")
 def live_invariance(req: TextRequest) -> dict[str, Any]:
-    wrapper = _get_wrapper()
-    return {
-        "architecture": wrapper.summarize_architecture().model_dump(),
-        "invariance": wrapper.verify_hook_invariance(req.text),
-    }
+    if not _MODEL_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="Analysis running; retry shortly")
+    try:
+        wrapper = _get_wrapper()
+        return {
+            "architecture": wrapper.summarize_architecture().model_dump(),
+            "invariance": wrapper.verify_hook_invariance(req.text),
+        }
+    finally:
+        _MODEL_LOCK.release()
 
 
 @app.post("/analyze/patching")
 def live_patching() -> dict[str, Any]:
-    wrapper = _get_wrapper()
-    return {
-        "patching": [p.model_dump() for p in run_activation_patching(wrapper)],
-        "steering_controls": run_steering_with_controls(wrapper).model_dump(),
-    }
+    if not _MODEL_LOCK.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="Analysis running; retry shortly")
+    try:
+        wrapper = _get_wrapper()
+        return {
+            "patching": [p.model_dump() for p in run_activation_patching(wrapper)],
+            "steering_controls": run_steering_with_controls(wrapper).model_dump(),
+        }
+    finally:
+        _MODEL_LOCK.release()
 
 
 @app.get("/")
